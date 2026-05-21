@@ -16,4 +16,9 @@ int is_right_pressed();
 int is_shoot_pressed();
 int is_exit_pressed();
 
+int is_spawn_alien_pressed();
+int is_spawn_ufo_pressed();
+int is_set_speed_pressed();
+int is_set_bunkers_pressed();
+
 #endif

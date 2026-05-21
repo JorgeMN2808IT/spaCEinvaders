@@ -18,22 +18,15 @@ public class CollisionSystem {
         this.scoreSystem = scoreSystem;
     }
 
-    /**
-     * @param player Jugador actual.
-     * @param aliens Lista de aliens.
-     * @param projectiles Lista de disparos.
-     * @param bunkers Lista de bunkers.
-     * @param ufos Lista de ovnis.
-     */
     public void processCollisions(
-            PlayerShip player,
+            GameList<PlayerShip> players,
             GameList<AlienUnit> aliens,
             GameList<Projectile> projectiles,
             GameList<ShieldBlock> bunkers,
             GameList<UfoBonus> ufos
     ) {
-        processPlayerProjectiles(player, aliens, projectiles, bunkers, ufos);
-        processAlienProjectiles(player, projectiles, bunkers);
+        processPlayerProjectiles(players, aliens, projectiles, bunkers, ufos);
+        processAlienProjectiles(players, projectiles, bunkers);
 
         removeInactiveAliens(aliens);
         removeInactiveProjectiles(projectiles);
@@ -41,9 +34,8 @@ public class CollisionSystem {
         removeInactiveUfos(ufos);
     }
 
-
     private void processPlayerProjectiles(
-            PlayerShip player,
+            GameList<PlayerShip> players,
             GameList<AlienUnit> aliens,
             GameList<Projectile> projectiles,
             GameList<ShieldBlock> bunkers,
@@ -54,6 +46,8 @@ public class CollisionSystem {
                 return;
             }
 
+            PlayerShip scoringPlayer = findClosestPlayer(players, projectile.getX());
+
             AlienUnit alienHit = aliens.find(alien ->
                     alien.isActive() && projectile.collidesWith(alien)
             );
@@ -61,7 +55,11 @@ public class CollisionSystem {
             if (alienHit != null) {
                 alienHit.destroy();
                 projectile.deactivate();
-                scoreSystem.addAlienScore(player, alienHit);
+
+                if (scoringPlayer != null) {
+                    scoreSystem.addAlienScore(scoringPlayer, alienHit);
+                }
+
                 return;
             }
 
@@ -72,7 +70,11 @@ public class CollisionSystem {
             if (ufoHit != null) {
                 ufoHit.deactivate();
                 projectile.deactivate();
-                scoreSystem.addUfoScore(player, ufoHit);
+
+                if (scoringPlayer != null) {
+                    scoreSystem.addUfoScore(scoringPlayer, ufoHit);
+                }
+
                 return;
             }
 
@@ -88,7 +90,7 @@ public class CollisionSystem {
     }
 
     private void processAlienProjectiles(
-            PlayerShip player,
+            GameList<PlayerShip> players,
             GameList<Projectile> projectiles,
             GameList<ShieldBlock> bunkers
     ) {
@@ -107,11 +109,45 @@ public class CollisionSystem {
                 return;
             }
 
-            if (projectile.getY() >= GameConfig.PLAYER_Y) {
-                player.loseLife();
+            PlayerShip playerHit = findPlayerHitByAlienShot(players, projectile);
+
+            if (playerHit != null) {
+                playerHit.loseLife();
                 projectile.deactivate();
             }
         });
+    }
+
+    private PlayerShip findClosestPlayer(GameList<PlayerShip> players, int x) {
+        PlayerShip closestPlayer = null;
+        int bestDistance = Integer.MAX_VALUE;
+
+        for (int index = 0; index < players.size(); index++) {
+            PlayerShip player = players.get(index);
+            int distance = Math.abs(player.getX() - x);
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                closestPlayer = player;
+            }
+        }
+
+        return closestPlayer;
+    }
+
+    private PlayerShip findPlayerHitByAlienShot(GameList<PlayerShip> players, Projectile projectile) {
+        for (int index = 0; index < players.size(); index++) {
+            PlayerShip player = players.get(index);
+
+            boolean sameColumn = Math.abs(projectile.getX() - player.getX()) <= GameConfig.ALIEN_SHOOT_PROXIMITY_X;
+            boolean reachedPlayer = projectile.getY() >= player.getY() - 3;
+
+            if (sameColumn && reachedPlayer && player.getLives() > 0) {
+                return player;
+            }
+        }
+
+        return null;
     }
 
     private void removeInactiveAliens(GameList<AlienUnit> aliens) {

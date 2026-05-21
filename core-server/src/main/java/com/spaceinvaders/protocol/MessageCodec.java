@@ -3,14 +3,17 @@ package com.spaceinvaders.protocol;
 import com.spaceinvaders.domain.state.GameSnapshot;
 import com.spaceinvaders.domain.state.PlayerState;
 
+/**
+ * Clase encargada de construir y validar mensajes del protocolo SPC.
+ *
+ * SPC significa spaCE Protocol.
+ * Este protocolo será utilizado para la comunicación entre el servidor Java
+ * y los clientes desarrollados en C.
+ */
 public class MessageCodec {
 
     private static final String PREFIX = "SPC";
 
-    /**
-     * @param rawMessage Mensaje recibido desde un cliente.
-     * @return true si el mensaje inicia con el prefijo SPC.
-     */
     public boolean isValidMessage(String rawMessage) {
         return rawMessage != null && rawMessage.startsWith(PREFIX + "|");
     }
@@ -39,6 +42,10 @@ public class MessageCodec {
         return "SPC|ACTION_OK|type=TICK";
     }
 
+    public String buildAdminAcceptedMessage(String type) {
+        return "SPC|ACTION_OK|type=" + type;
+    }
+
     public String buildByeMessage(int clientId) {
         return "SPC|BYE|client=" + clientId;
     }
@@ -51,12 +58,6 @@ public class MessageCodec {
         return "SPC|SERVER_MESSAGE|message=" + message;
     }
 
-    /**
-     * Construye un mensaje snapshot con el estado actual del juego.
-     *
-     * @param snapshot Estado actual del juego.
-     * @return Mensaje SPC con datos del juego.
-     */
     public String buildSnapshotMessage(GameSnapshot snapshot) {
         PlayerState playerState = snapshot.getPlayerState();
 
@@ -77,6 +78,32 @@ public class MessageCodec {
                 + "|shotData=" + buildProjectileData(snapshot)
                 + "|bunkerData=" + buildBunkerData(snapshot)
                 + "|ufoData=" + buildUfoData(snapshot);
+    }
+
+    private String buildPlayerData(GameSnapshot snapshot) {
+        StringBuilder builder = new StringBuilder();
+
+        snapshot.getPlayerStates().forEach(player -> {
+            if (builder.length() > 0) {
+                builder.append(";");
+            }
+
+            builder.append(player.getPlayerId())
+                    .append(",")
+                    .append(player.getX())
+                    .append(",")
+                    .append(player.getY())
+                    .append(",")
+                    .append(player.getLives())
+                    .append(",")
+                    .append(player.getScore());
+        });
+
+        if (builder.length() == 0) {
+            return "empty";
+        }
+
+        return builder.toString();
     }
 
     private String buildAlienData(GameSnapshot snapshot) {
@@ -178,30 +205,4 @@ public class MessageCodec {
 
         return builder.toString();
     }
-
-    private String buildPlayerData(GameSnapshot snapshot) {
-        StringBuilder builder = new StringBuilder();
-
-        snapshot.getPlayerStates().forEach(player -> {
-            if (builder.length() > 0) {
-                builder.append(";");
-            }
-
-            builder.append(player.getPlayerId())
-                    .append(",")
-                    .append(player.getX())
-                    .append(",")
-                    .append(player.getY())
-                    .append(",")
-                    .append(player.getLives())
-                    .append(",")
-                    .append(player.getScore());
-        });
-
-        if (builder.length() == 0) {
-            return "empty";
-        }
-
-        return builder.toString();
-    }
-    }
+}

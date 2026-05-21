@@ -2,12 +2,12 @@ package com.spaceinvaders.network;
 
 import com.spaceinvaders.domain.state.Direction;
 import com.spaceinvaders.domain.state.GameSnapshot;
+import com.spaceinvaders.domain.entity.AlienType;
 import com.spaceinvaders.engine.MatchController;
 import com.spaceinvaders.protocol.CommandParser;
 import com.spaceinvaders.protocol.Message;
 import com.spaceinvaders.protocol.MessageCodec;
 import com.spaceinvaders.protocol.MessageType;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -46,11 +46,12 @@ public class ClientSession implements Runnable {
         this.running = true;
         this.clientRole = "UNDEFINED";
     }
+
     private void processTickMessage() {
         GameSnapshot snapshot;
 
         if (clientRole.equals("PLAYER")) {
-            matchController.updateGame();
+            matchController.updateGameIfNeeded();
 
             snapshot = matchController.buildSnapshot(clientId);
 
@@ -90,19 +91,11 @@ public class ClientSession implements Runnable {
         }
     }
 
-    /**
-     * @throws IOException Si ocurre un error al obtener los flujos.
-     */
     private void initializeStreams() throws IOException {
         input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
         output = new PrintWriter(clientSocket.getOutputStream(), true);
     }
 
-    /**
-     * Escucha continuamente los mensajes enviados por el cliente.
-     *
-     * @throws IOException Si ocurre un error de lectura.
-     */
     private void listenClientMessages() throws IOException {
         String receivedMessage;
 
@@ -142,6 +135,22 @@ public class ClientSession implements Runnable {
 
             case TICK:
                 processTickMessage();
+                break;
+
+            case SPAWN_ALIEN:
+                processSpawnAlienMessage(message);
+                break;
+
+            case SPAWN_UFO:
+                processSpawnUfoMessage(message);
+                break;
+
+            case SET_SPEED:
+                processSetSpeedMessage(message);
+                break;
+
+            case SET_BUNKERS:
+                processSetBunkersMessage(message);
                 break;
 
             case DISCONNECT:
@@ -213,7 +222,142 @@ public class ClientSession implements Runnable {
 
         sendMessage(messageCodec.buildSnapshotMessage(snapshot));
     }
+    private void processSpawnAlienMessage(Message message) {
+        if (!clientRole.equals("PLAYER")) {
+            sendMessage(messageCodec.buildErrorMessage("Solo jugadores pueden ejecutar comandos administrativos"));
+            return;
+        }
 
+        if (!message.hasParameter("x") || !message.hasParameter("y") || !message.hasParameter("type")) {
+            sendMessage(messageCodec.buildErrorMessage("Faltan parametros para SPAWN_ALIEN"));
+            return;
+        }
+
+        try {
+            int x = Integer.parseInt(message.getParameter("x"));
+            int y = Integer.parseInt(message.getParameter("y"));
+            AlienType type = AlienType.valueOf(message.getParameter("type").toUpperCase());
+
+            GameSnapshot snapshot = matchController.spawnAlienAndBuildSnapshot(
+                    clientId,
+                    type,
+                    x,
+                    y
+            );
+
+            sendMessage(messageCodec.buildAdminAcceptedMessage("SPAWN_ALIEN"));
+            sendMessage(messageCodec.buildSnapshotMessage(snapshot));
+
+        } catch (IllegalArgumentException exception) {
+            sendMessage(messageCodec.buildErrorMessage("Parametros invalidos para SPAWN_ALIEN"));
+        }
+    }
+
+    private void processSpawnUfoMessage(Message message) {
+        if (!clientRole.equals("PLAYER")) {
+            sendMessage(messageCodec.buildErrorMessage("Solo jugadores pueden ejecutar comandos administrativos"));
+            return;
+        }
+
+        if (!message.hasParameter("x") || !message.hasParameter("points") || !message.hasParameter("dir")) {
+            sendMessage(messageCodec.buildErrorMessage("Faltan parametros para SPAWN_UFO"));
+            return;
+        }
+
+        try {
+            int x = Integer.parseInt(message.getParameter("x"));
+            int points = Integer.parseInt(message.getParameter("points"));
+
+            String directionText = message.getParameter("dir").toUpperCase();
+            Direction direction;
+
+            if (directionText.equals("LEFT")) {
+                direction = Direction.LEFT;
+            } else if (directionText.equals("RIGHT")) {
+                direction = Direction.RIGHT;
+            } else {
+                sendMessage(messageCodec.buildErrorMessage("Direccion de OVNI no soportada"));
+                return;
+            }
+
+            GameSnapshot snapshot = matchController.spawnUfoAndBuildSnapshot(
+                    clientId,
+                    x,
+                    points,
+                    direction
+            );
+
+            sendMessage(messageCodec.buildAdminAcceptedMessage("SPAWN_UFO"));
+            sendMessage(messageCodec.buildSnapshotMessage(snapshot));
+
+        } catch (NumberFormatException exception) {
+            sendMessage(messageCodec.buildErrorMessage("Parametros numericos invalidos para SPAWN_UFO"));
+        }
+    }
+
+    private void processSetSpeedMessage(Message message) {
+        if (!clientRole.equals("PLAYER")) {
+            sendMessage(messageCodec.buildErrorMessage("Solo jugadores pueden ejecutar comandos administrativos"));
+            return;
+        }
+
+        if (!message.hasParameter("value")) {
+            sendMessage(messageCodec.buildErrorMessage("Falta parametro value"));
+            return;
+        }
+
+        try {
+            int speed = Integer.parseInt(message.getParameter("value"));
+
+            if (speed <= 0) {
+                sendMessage(messageCodec.buildErrorMessage("La velocidad debe ser mayor a 0"));
+                return;
+            }
+
+            GameSnapshot snapshot = matchController.setAlienSpeedAndBuildSnapshot(
+                    clientId,
+                    speed
+            );
+
+            sendMessage(messageCodec.buildAdminAcceptedMessage("SET_SPEED"));
+            sendMessage(messageCodec.buildSnapshotMessage(snapshot));
+
+        } catch (NumberFormatException exception) {
+            sendMessage(messageCodec.buildErrorMessage("Velocidad invalida"));
+        }
+    }
+
+    private void processSetBunkersMessage(Message message) {
+        if (!clientRole.equals("PLAYER")) {
+            sendMessage(messageCodec.buildErrorMessage("Solo jugadores pueden ejecutar comandos administrativos"));
+            return;
+        }
+
+        if (!message.hasParameter("value")) {
+            sendMessage(messageCodec.buildErrorMessage("Falta parametro value"));
+            return;
+        }
+
+        try {
+            int health = Integer.parseInt(message.getParameter("value"));
+
+            if (health < 0 || health > 100) {
+                sendMessage(messageCodec.buildErrorMessage("El estado de bunkers debe estar entre 0 y 100"));
+                return;
+            }
+
+            GameSnapshot snapshot = matchController.updateBunkersAndBuildSnapshot(
+                    clientId,
+                    health
+            );
+
+            sendMessage(messageCodec.buildAdminAcceptedMessage("SET_BUNKERS"));
+            sendMessage(messageCodec.buildSnapshotMessage(snapshot));
+
+        } catch (NumberFormatException exception) {
+            sendMessage(messageCodec.buildErrorMessage("Valor invalido para bunkers"));
+        }
+    }
     private void processShotMessage(Message message) {
         if (!clientRole.equals("PLAYER")) {
             sendMessage(messageCodec.buildErrorMessage("Solo los jugadores pueden disparar"));

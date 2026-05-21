@@ -39,6 +39,10 @@ public class PlayerShip implements Identifiable {
         return x;
     }
 
+    public int getY() {
+        return y;
+    }
+
     public int getLives() {
         return lives;
     }

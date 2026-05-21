@@ -9,20 +9,20 @@ import com.spaceinvaders.domain.entity.Projectile;
 import com.spaceinvaders.domain.entity.ProjectileOwner;
 import com.spaceinvaders.domain.entity.ShieldBlock;
 import com.spaceinvaders.domain.entity.UfoBonus;
+import com.spaceinvaders.domain.state.AlienState;
+import com.spaceinvaders.domain.state.BunkerState;
 import com.spaceinvaders.domain.state.Direction;
 import com.spaceinvaders.domain.state.GameSnapshot;
 import com.spaceinvaders.domain.state.MatchStatus;
 import com.spaceinvaders.domain.state.PlayerState;
+import com.spaceinvaders.domain.state.ProjectileState;
+import com.spaceinvaders.domain.state.UfoState;
 import com.spaceinvaders.patterns.factory.DefaultEntityFactory;
 import com.spaceinvaders.patterns.factory.EntityFactory;
 import com.spaceinvaders.patterns.observer.ConsoleGameLogger;
 import com.spaceinvaders.patterns.observer.GameEvent;
 import com.spaceinvaders.patterns.observer.GameEventBus;
 import com.spaceinvaders.patterns.observer.GameEventType;
-import com.spaceinvaders.domain.state.AlienState;
-import com.spaceinvaders.domain.state.ProjectileState;
-import com.spaceinvaders.domain.state.BunkerState;
-import com.spaceinvaders.domain.state.UfoState;
 
 public class MatchController {
 
@@ -37,12 +37,13 @@ public class MatchController {
 
     private final ProjectileSystem projectileSystem;
     private final AlienMovementSystem alienMovementSystem;
+    private final AlienShootingSystem alienShootingSystem;
     private final ScoreSystem scoreSystem;
     private final CollisionSystem collisionSystem;
 
     private MatchStatus matchStatus;
-
     private int nextEntityId;
+    private long lastGameUpdateMillis;
 
     public MatchController() {
         this.players = new GameList<>();
@@ -57,19 +58,18 @@ public class MatchController {
 
         this.projectileSystem = new ProjectileSystem();
         this.alienMovementSystem = new AlienMovementSystem();
+        this.alienShootingSystem = new AlienShootingSystem();
         this.scoreSystem = new ScoreSystem();
         this.collisionSystem = new CollisionSystem(scoreSystem);
 
         this.matchStatus = MatchStatus.RUNNING;
         this.nextEntityId = 1;
+        this.lastGameUpdateMillis = 0L;
 
         createInitialBunkers();
         createInitialAlienWave();
     }
 
-    /**
-     * @param playerId Identificador del jugador.
-     */
     public synchronized void registerPlayer(int playerId) {
         PlayerShip existingPlayer = findPlayerById(playerId);
 
@@ -83,18 +83,25 @@ public class MatchController {
         }
     }
 
-    /**
-     * @param playerId Identificador del jugador.
-     * @param direction Dirección de movimiento.
-     * @return Snapshot actualizado.
-     */
+    public synchronized boolean updateGameIfNeeded() {
+        long currentTime = System.currentTimeMillis();
+
+        if (currentTime - lastGameUpdateMillis < GameConfig.GAME_UPDATE_INTERVAL_MS) {
+            return false;
+        }
+
+        updateGame();
+        lastGameUpdateMillis = currentTime;
+
+        return true;
+    }
+
     public synchronized GameSnapshot movePlayer(int playerId, Direction direction) {
         if (matchStatus == MatchStatus.GAME_OVER) {
             return buildSnapshot(playerId);
         }
 
         PlayerShip player = getOrCreatePlayer(playerId);
-
         player.move(direction);
 
         eventBus.notify(new GameEvent(
@@ -105,10 +112,6 @@ public class MatchController {
         return buildSnapshot(playerId);
     }
 
-    /**
-     * @param playerId Identificador del jugador.
-     * @return Snapshot actualizado.
-     */
     public synchronized GameSnapshot shoot(int playerId) {
         if (matchStatus == MatchStatus.GAME_OVER) {
             return buildSnapshot(playerId);
@@ -139,31 +142,75 @@ public class MatchController {
             return;
         }
 
+        alienShootingSystem.tryAlienShoot(
+                aliens,
+                projectiles,
+                entityFactory,
+                generateEntityId()
+        );
+
         projectileSystem.updateProjectiles(projectiles);
         alienMovementSystem.updateAliens(aliens);
         alienMovementSystem.updateUfos(ufos);
 
-        PlayerShip firstPlayer = getFirstPlayer();
+        collisionSystem.processCollisions(
+                players,
+                aliens,
+                projectiles,
+                bunkers,
+                ufos
+        );
 
-        if (firstPlayer != null) {
-            collisionSystem.processCollisions(
-                    firstPlayer,
-                    aliens,
-                    projectiles,
-                    bunkers,
-                    ufos
-            );
-
-            verifyPlayerLives(firstPlayer);
-        }
-
+        verifyAllPlayerLives();
         verifyAlienArrival();
-        verifyWaveCleared(firstPlayer);
+        verifyWaveCleared();
 
         eventBus.notify(new GameEvent(
                 GameEventType.GAME_UPDATED,
                 "Motor del juego actualizado"
         ));
+    }
+
+    public synchronized GameSnapshot spawnAlienAndBuildSnapshot(
+            int playerId,
+            AlienType type,
+            int x,
+            int y
+    ) {
+        createAlien(type, x, y);
+        return buildSnapshot(playerId);
+    }
+
+    public synchronized GameSnapshot spawnUfoAndBuildSnapshot(
+            int playerId,
+            int x,
+            int points,
+            Direction direction
+    ) {
+        createUfo(x, points, direction);
+        return buildSnapshot(playerId);
+    }
+
+    public synchronized GameSnapshot setAlienSpeedAndBuildSnapshot(
+            int playerId,
+            int speed
+    ) {
+        alienMovementSystem.setAlienSpeed(speed);
+
+        eventBus.notify(new GameEvent(
+                GameEventType.GAME_UPDATED,
+                "Velocidad de aliens actualizada a " + speed
+        ));
+
+        return buildSnapshot(playerId);
+    }
+
+    public synchronized GameSnapshot updateBunkersAndBuildSnapshot(
+            int playerId,
+            int healthPercentage
+    ) {
+        updateAllBunkers(healthPercentage);
+        return buildSnapshot(playerId);
     }
 
     public synchronized void createAlien(AlienType type, int x, int y) {
@@ -182,9 +229,6 @@ public class MatchController {
         ));
     }
 
-    /**
-     * Crea un ovni de bonificación.
-     */
     public synchronized void createUfo(int x, int points, Direction direction) {
         UfoBonus ufo = entityFactory.createUfo(
                 generateEntityId(),
@@ -203,9 +247,6 @@ public class MatchController {
         ));
     }
 
-    /**
-     * @param healthPercentage Nuevo porcentaje de salud.
-     */
     public synchronized void updateAllBunkers(int healthPercentage) {
         bunkers.forEach(bunker -> bunker.setHealthPercentage(healthPercentage));
 
@@ -214,17 +255,92 @@ public class MatchController {
                 "Bunkers actualizados a " + healthPercentage + "%"
         ));
     }
-    private GameList<AlienState> buildAlienStates() {
-    GameList<AlienState> states = new GameList<>();
 
-    aliens.forEach(alien -> {
-        if (alien.isActive()) {
-            states.add(alien.toState());
+    public synchronized GameSnapshot buildSnapshot(int playerId) {
+        PlayerShip player = getOrCreatePlayer(playerId);
+
+        return new GameSnapshot(
+                player.toState(),
+                matchStatus,
+                players.size(),
+                aliens.size(),
+                projectiles.size(),
+                bunkers.size(),
+                ufos.size(),
+                buildPlayerStates(),
+                buildAlienStates(),
+                buildProjectileStates(),
+                buildBunkerStates(),
+                buildUfoStates()
+        );
+    }
+
+    public synchronized GameSnapshot buildSpectatorSnapshot() {
+        PlayerState viewerState;
+
+        PlayerShip firstPlayer = getFirstPlayer();
+
+        if (firstPlayer != null) {
+            viewerState = firstPlayer.toState();
+        } else {
+            viewerState = new PlayerState(0, 50, GameConfig.PLAYER_Y, 0, 0);
         }
-    });
 
-    return states;
-}
+        return new GameSnapshot(
+                viewerState,
+                matchStatus,
+                players.size(),
+                aliens.size(),
+                projectiles.size(),
+                bunkers.size(),
+                ufos.size(),
+                buildPlayerStates(),
+                buildAlienStates(),
+                buildProjectileStates(),
+                buildBunkerStates(),
+                buildUfoStates()
+        );
+    }
+
+    public synchronized int getPlayerCount() {
+        return players.size();
+    }
+
+    public synchronized int getAlienCount() {
+        return aliens.size();
+    }
+
+    public synchronized int getProjectileCount() {
+        return projectiles.size();
+    }
+
+    public synchronized int getBunkerCount() {
+        return bunkers.size();
+    }
+
+    public synchronized int getUfoCount() {
+        return ufos.size();
+    }
+
+    private GameList<PlayerState> buildPlayerStates() {
+        GameList<PlayerState> states = new GameList<>();
+
+        players.forEach(player -> states.add(player.toState()));
+
+        return states;
+    }
+
+    private GameList<AlienState> buildAlienStates() {
+        GameList<AlienState> states = new GameList<>();
+
+        aliens.forEach(alien -> {
+            if (alien.isActive()) {
+                states.add(alien.toState());
+            }
+        });
+
+        return states;
+    }
 
     private GameList<ProjectileState> buildProjectileStates() {
         GameList<ProjectileState> states = new GameList<>();
@@ -260,69 +376,6 @@ public class MatchController {
         });
 
         return states;
-    }
-
-    /**
-     * @param playerId Identificador del jugador.
-     * @return Snapshot del juego.
-     */
-    public synchronized GameSnapshot buildSnapshot(int playerId) {
-        PlayerShip player = getOrCreatePlayer(playerId);
-
-        GameList<PlayerState> playerStates = buildPlayerStates();
-        GameList<AlienState> alienStates = buildAlienStates();
-        GameList<ProjectileState> projectileStates = buildProjectileStates();
-        GameList<BunkerState> bunkerStates = buildBunkerStates();
-        GameList<UfoState> ufoStates = buildUfoStates();
-
-        GameSnapshot snapshot = new GameSnapshot(
-                player.toState(),
-                matchStatus,
-                players.size(),
-                aliens.size(),
-                projectiles.size(),
-                bunkers.size(),
-                ufos.size(),
-                playerStates,
-                alienStates,
-                projectileStates,
-                bunkerStates,
-                ufoStates
-        );
-
-        eventBus.notify(new GameEvent(
-                GameEventType.SNAPSHOT_CREATED,
-                "Snapshot generado para jugador " + playerId
-        ));
-
-        return snapshot;
-    }
-    private GameList<PlayerState> buildPlayerStates() {
-        GameList<PlayerState> states = new GameList<>();
-
-        players.forEach(player -> states.add(player.toState()));
-
-        return states;
-    }
-
-    public synchronized int getPlayerCount() {
-        return players.size();
-    }
-
-    public synchronized int getAlienCount() {
-        return aliens.size();
-    }
-
-    public synchronized int getProjectileCount() {
-        return projectiles.size();
-    }
-
-    public synchronized int getBunkerCount() {
-        return bunkers.size();
-    }
-
-    public synchronized int getUfoCount() {
-        return ufos.size();
     }
 
     private void createInitialBunkers() {
@@ -361,91 +414,71 @@ public class MatchController {
 
         return AlienType.OCTOPUS;
     }
-    public synchronized GameSnapshot buildSpectatorSnapshot() {
-        PlayerState viewerState;
 
-        PlayerShip firstPlayer = getFirstPlayer();
+    private void verifyAllPlayerLives() {
+        final boolean[] allPlayersDead = {true};
 
-        if (firstPlayer != null) {
-            viewerState = firstPlayer.toState();
-        } else {
-            viewerState = new PlayerState(0, 50, GameConfig.PLAYER_Y, 0, 0);
-        }
+        players.forEach(player -> {
+            if (player.getLives() > 0) {
+                allPlayersDead[0] = false;
+            }
+        });
 
-        GameList<PlayerState> playerStates = buildPlayerStates();
-        GameList<AlienState> alienStates = buildAlienStates();
-        GameList<ProjectileState> projectileStates = buildProjectileStates();
-        GameList<BunkerState> bunkerStates = buildBunkerStates();
-        GameList<UfoState> ufoStates = buildUfoStates();
-
-        GameSnapshot snapshot = new GameSnapshot(
-                viewerState,
-                matchStatus,
-                players.size(),
-                aliens.size(),
-                projectiles.size(),
-                bunkers.size(),
-                ufos.size(),
-                playerStates,
-                alienStates,
-                projectileStates,
-                bunkerStates,
-                ufoStates
-        );
-
-        eventBus.notify(new GameEvent(
-                GameEventType.SNAPSHOT_CREATED,
-                "Snapshot generado para espectador"
-        ));
-
-        return snapshot;
-    }
-
-    private void verifyPlayerLives(PlayerShip player) {
-        if (player.getLives() <= 0) {
+        if (!players.isEmpty() && allPlayersDead[0]) {
             matchStatus = MatchStatus.GAME_OVER;
 
             eventBus.notify(new GameEvent(
                     GameEventType.GAME_OVER,
-                    "El jugador se quedo sin vidas"
+                    "Todos los jugadores se quedaron sin vidas"
             ));
         }
     }
 
     private void verifyAlienArrival() {
-        final boolean[] alienReachedPlayer = {false};
+        final boolean[] alienReachedBase = {false};
 
         aliens.forEach(alien -> {
-            if (alien.isActive() && alien.getY() + alien.getHeight() >= GameConfig.PLAYER_Y) {
-                alienReachedPlayer[0] = true;
+            if (alien.isActive()
+                    && alien.getY() + alien.getHeight() >= GameConfig.ALIEN_INVASION_LIMIT_Y) {
+                alienReachedBase[0] = true;
             }
         });
 
-        if (alienReachedPlayer[0]) {
-            matchStatus = MatchStatus.GAME_OVER;
-
-            eventBus.notify(new GameEvent(
-                    GameEventType.GAME_OVER,
-                    "Los aliens llegaron al canon del jugador"
-            ));
+        if (!alienReachedBase[0]) {
+            return;
         }
+
+        players.forEach(PlayerShip::loseLife);
+
+        aliens.clear();
+        projectiles.clear();
+        createInitialAlienWave();
+
+        verifyAllPlayerLives();
+
+        eventBus.notify(new GameEvent(
+                GameEventType.GAME_UPDATED,
+                "Los aliens llegaron a la base. Todos los jugadores pierden una vida"
+        ));
     }
 
-    private void verifyWaveCleared(PlayerShip player) {
-        if (aliens.isEmpty() && matchStatus != MatchStatus.GAME_OVER) {
-            if (player != null) {
-                player.addLife();
-                scoreSystem.addBonus(player, GameConfig.SCORE_PER_WAVE);
-            }
-
-            alienMovementSystem.increaseAlienSpeed();
-            createInitialAlienWave();
-
-            eventBus.notify(new GameEvent(
-                    GameEventType.ALIENS_CLEARED,
-                    "Oleada completada. Se crea una nueva oleada con mayor velocidad"
-            ));
+    private void verifyWaveCleared() {
+        if (!aliens.isEmpty() || matchStatus == MatchStatus.GAME_OVER) {
+            return;
         }
+
+        players.forEach(player -> {
+            player.addLife();
+            scoreSystem.addBonus(player, GameConfig.SCORE_PER_WAVE);
+        });
+
+        alienMovementSystem.increaseAlienSpeed();
+        createInitialAlienWave();
+
+        eventBus.notify(new GameEvent(
+                GameEventType.ALIENS_CLEARED,
+                "Oleada completada. Se crea una nueva oleada con mayor velocidad"
+        ));
     }
 
     private PlayerShip findPlayerById(int playerId) {

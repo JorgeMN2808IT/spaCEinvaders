@@ -17,10 +17,10 @@ public class GameLoop implements Runnable {
         running = true;
 
         while (running) {
-            matchController.updateGame();
+            matchController.updateGameIfNeeded();
 
             try {
-                Thread.sleep(GameConfig.GAME_LOOP_DELAY_MS);
+                Thread.sleep(GameConfig.GAME_UPDATE_INTERVAL_MS);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 stop();

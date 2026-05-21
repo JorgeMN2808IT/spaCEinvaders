@@ -46,46 +46,63 @@ int is_exit_pressed() {
     return IsKeyPressed(KEY_ESCAPE);
 }
 
-static void draw_header(const ClientGameState *state, int spectatorMode) {
-    DrawRectangle(0, 0, WINDOW_WIDTH, 80, (Color){18, 24, 38, 255});
-
-    DrawText("spaCEinvaders", 30, 18, 28, RAYWHITE);
-    DrawText("Modo:", 30, 50, 18, LIGHTGRAY);
-        if (spectatorMode) {
-        DrawText("ESPECTADOR", 90, 50, 18, GOLD);
-    } else {
-        DrawText("JUGADOR", 90, 50, 18, SKYBLUE);
+int is_spawn_alien_pressed() {
+    return IsKeyPressed(KEY_F1);
 }
 
-    DrawText(TextFormat("Score: %d", state->player.score), 300, 18, 22, RAYWHITE);
-    DrawText(TextFormat("Vidas: %d", state->player.lives), 460, 18, 22, RAYWHITE);
-    DrawText(TextFormat("Estado: %s", state->matchStatus), 590, 18, 22, RAYWHITE);
+int is_spawn_ufo_pressed() {
+    return IsKeyPressed(KEY_F2);
+}
 
-    DrawText(TextFormat("Aliens: %d", state->alienCount), 300, 48, 18, LIGHTGRAY);
-    DrawText(TextFormat("Disparos: %d", state->projectileCount), 430, 48, 18, LIGHTGRAY);
-    DrawText(TextFormat("Bunkers: %d", state->bunkerCount), 590, 48, 18, LIGHTGRAY);
-    DrawText(TextFormat("Jugadores: %d", state->playerCount), 735, 48, 18, LIGHTGRAY);
+int is_set_speed_pressed() {
+    return IsKeyPressed(KEY_F3);
+}
+
+int is_set_bunkers_pressed() {
+    return IsKeyPressed(KEY_F4);
+}
+
+static void draw_header(const ClientGameState *state, int spectatorMode) {
+    DrawRectangle(0, 0, WINDOW_WIDTH, 86, (Color){18, 24, 38, 255});
+
+    DrawText("spaCEinvaders", 30, 15, 30, RAYWHITE);
+
+    if (spectatorMode) {
+        DrawText("Modo: ESPECTADOR", 30, 52, 18, GOLD);
+    } else {
+        DrawText("Modo: JUGADOR", 30, 52, 18, SKYBLUE);
+    }
+
+    DrawText(TextFormat("Score: %d", state->player.score), 300, 15, 22, RAYWHITE);
+    DrawText(TextFormat("Vidas: %d", state->player.lives), 460, 15, 22, RAYWHITE);
+    DrawText(TextFormat("Estado: %s", state->matchStatus), 590, 15, 22, RAYWHITE);
+
+    DrawText(TextFormat("Jugadores: %d", state->playerCount), 300, 50, 18, LIGHTGRAY);
+    DrawText(TextFormat("Aliens: %d", state->alienCount), 445, 50, 18, LIGHTGRAY);
+    DrawText(TextFormat("Disparos: %d", state->projectileCount), 555, 50, 18, LIGHTGRAY);
+    DrawText(TextFormat("Bunkers: %d", state->bunkerCount), 705, 50, 18, LIGHTGRAY);
+    DrawText(TextFormat("OVNIs: %d", state->ufoCount), 840, 50, 18, LIGHTGRAY);
 }
 
 static void draw_controls(int spectatorMode) {
     if (spectatorMode) {
-        DrawText("Modo espectador: observando partida | ESC Salir",
+        DrawText("Modo espectador: observando partida en tiempo real | ESC Salir",
                  40,
                  WINDOW_HEIGHT - 32,
                  18,
                  DARKGRAY);
     } else {
-        DrawText("Controles: A/← Izquierda | D/→ Derecha | Espacio Disparar | ESC Salir",
+        DrawText("A/Izq | D/Der | Espacio Disparar | F1 Alien | F2 OVNI | F3 Velocidad | F4 Bunkers | ESC Salir",
                  40,
                  WINDOW_HEIGHT - 32,
-                 18,
+                 16,
                  DARKGRAY);
     }
 }
 
 static void draw_game_area() {
-    DrawRectangleLines(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, DARKGRAY);
     DrawRectangle(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, (Color){5, 8, 18, 255});
+    DrawRectangleLines(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, DARKGRAY);
 }
 
 static void draw_players(const ClientGameState *state) {
@@ -113,8 +130,8 @@ static void draw_players(const ClientGameState *state) {
         DrawText(
             TextFormat("P%d", state->players[index].id),
             x - 12,
-            y + 24,
-            14,
+            y + 26,
+            16,
             RAYWHITE
         );
     }
@@ -158,8 +175,10 @@ static void draw_projectiles(const ClientGameState *state) {
 
         if (strcmp(state->projectiles[index].owner, "PLAYER") == 0) {
             DrawRectangle(x - 2, y - 12, 4, 18, YELLOW);
+            DrawCircle(x, y - 14, 4, GOLD);
         } else {
-            DrawRectangle(x - 2, y - 6, 4, 14, RED);
+            DrawRectangle(x - 3, y - 6, 6, 16, RED);
+            DrawCircle(x, y + 10, 5, MAROON);
         }
     }
 }
@@ -209,6 +228,41 @@ static void draw_ufos(const ClientGameState *state) {
     }
 }
 
+static void draw_legend() {
+    DrawText("Leyenda: Azul=tu jugador | Amarillo=otro jugador | Verde/Naranja/Morado=Aliens | Rojo=OVNI",
+             40,
+             WINDOW_HEIGHT - 58,
+             15,
+             DARKGRAY);
+}
+
+static void draw_game_over_overlay(const ClientGameState *state) {
+    if (strcmp(state->matchStatus, "GAME_OVER") != 0) {
+        return;
+    }
+
+    DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, (Color){0, 0, 0, 150});
+
+    DrawRectangleRounded(
+        (Rectangle){WINDOW_WIDTH / 2 - 220, WINDOW_HEIGHT / 2 - 90, 440, 180},
+        0.2f,
+        8,
+        (Color){30, 30, 45, 245}
+    );
+
+    DrawText("GAME OVER", WINDOW_WIDTH / 2 - 105, WINDOW_HEIGHT / 2 - 50, 38, RED);
+    DrawText(TextFormat("Puntaje final: %d", state->player.score),
+             WINDOW_WIDTH / 2 - 95,
+             WINDOW_HEIGHT / 2 + 5,
+             22,
+             RAYWHITE);
+    DrawText("Presione ESC para salir",
+             WINDOW_WIDTH / 2 - 105,
+             WINDOW_HEIGHT / 2 + 42,
+             18,
+             LIGHTGRAY);
+}
+
 void render_game_window(const ClientGameState *state, int spectatorMode) {
     BeginDrawing();
 
@@ -223,7 +277,9 @@ void render_game_window(const ClientGameState *state, int spectatorMode) {
     draw_bunkers(state);
     draw_players(state);
 
+    draw_legend();
     draw_controls(spectatorMode);
+    draw_game_over_overlay(state);
 
     EndDrawing();
 }

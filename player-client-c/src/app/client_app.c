@@ -72,11 +72,6 @@ static int send_initial_hello(
 
     build_hello_command(command, COMMAND_SIZE, role);
 
-    /*
-     * El servidor responde:
-     * 1. SPC|REGISTERED
-     * 2. SPC|SNAPSHOT
-     */
     return send_command_and_read_two_responses(socketFd, command, gameState);
 }
 
@@ -95,9 +90,6 @@ static void process_player_input(
         return;
     }
 
-    /*
-     * El espectador no puede moverse ni disparar.
-     */
     if (spectatorMode) {
         return;
     }
@@ -115,11 +107,45 @@ static void process_player_input(
     if (is_shoot_pressed()) {
         build_shot_command(command, COMMAND_SIZE, gameState->player.id);
 
-        /*
-         * SHOT responde:
-         * 1. SPC|ACTION_OK|type=SHOT
-         * 2. SPC|SNAPSHOT
-         */
+        send_command_and_read_two_responses(socketFd, command, gameState);
+    }
+    if (is_spawn_alien_pressed()) {
+        build_spawn_alien_command(command, COMMAND_SIZE, 50, 20, "SQUID");
+        send_command_and_read_two_responses(socketFd, command, gameState);
+    }
+
+    if (is_spawn_ufo_pressed()) {
+        build_spawn_ufo_command(command, COMMAND_SIZE, 0, 1500, "RIGHT");
+        send_command_and_read_two_responses(socketFd, command, gameState);
+    }
+
+    if (is_set_speed_pressed()) {
+        static int speed = 2;
+
+        speed++;
+
+        if (speed > 10) {
+            speed = 2;
+        }
+
+        build_set_speed_command(command, COMMAND_SIZE, speed);
+        send_command_and_read_two_responses(socketFd, command, gameState);
+    }
+
+    if (is_set_bunkers_pressed()) {
+        static int bunkerIndex = 0;
+        int bunkerValues[] = {100, 70, 40, 0};
+        int health;
+
+        health = bunkerValues[bunkerIndex];
+
+        bunkerIndex++;
+
+        if (bunkerIndex >= 4) {
+            bunkerIndex = 0;
+        }
+
+        build_set_bunkers_command(command, COMMAND_SIZE, health);
         send_command_and_read_two_responses(socketFd, command, gameState);
     }
 }
@@ -133,26 +159,15 @@ static void process_automatic_tick(
     double currentTime = GetTime();
     char command[COMMAND_SIZE];
 
-    if (currentTime - lastTickTime < 0.25) {
+    if (currentTime - lastTickTime < 0.08) {
         return;
     }
 
     build_tick_command(command, COMMAND_SIZE);
 
     if (spectatorMode) {
-        /*
-         * El espectador pide actualización.
-         * El servidor responde solamente:
-         * SPC|SNAPSHOT|...
-         */
         send_command_and_read_one_response(socketFd, command, gameState);
     } else {
-        /*
-         * El jugador avanza el motor.
-         * El servidor responde:
-         * 1. SPC|ACTION_OK|type=TICK
-         * 2. SPC|SNAPSHOT|...
-         */
         send_command_and_read_two_responses(socketFd, command, gameState);
     }
 
