@@ -20,8 +20,7 @@ public class Projectile extends GameEntity {
         return speed;
     }
 
-    /**
-     */
+
     public void updatePosition() {
         if (owner == ProjectileOwner.PLAYER) {
             y -= speed;
@@ -30,9 +29,6 @@ public class Projectile extends GameEntity {
         }
     }
 
-    /**
-     * Desactiva el proyectil si sale del área de juego.
-     */
     public void deactivateIfOutOfBounds(int minY, int maxY) {
         if (y < minY || y > maxY) {
             deactivate();

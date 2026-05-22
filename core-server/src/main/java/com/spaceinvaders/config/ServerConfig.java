@@ -1,6 +1,5 @@
 package com.spaceinvaders.config;
 
-/**Clase de configuración del servidor */
 public class ServerConfig {
 
     public static final int SERVER_PORT = 5000;

@@ -9,9 +9,6 @@ import com.spaceinvaders.patterns.factory.EntityFactory;
 
 import java.util.Random;
 
-/**
- * Sistema encargado de generar disparos enemigos.
- */
 public class AlienShootingSystem {
 
     private final Random random;
@@ -67,9 +64,7 @@ public class AlienShootingSystem {
         int activeCount = 0;
 
         aliens.forEach(alien -> {
-            /*
-             * Conteo manual usando segundo recorrido abajo.
-             */
+
         });
 
         for (int index = 0; index < aliens.size(); index++) {

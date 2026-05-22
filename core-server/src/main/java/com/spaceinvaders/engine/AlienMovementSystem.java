@@ -15,9 +15,6 @@ public class AlienMovementSystem {
         this.alienSpeed = GameConfig.INITIAL_ALIEN_SPEED;
     }
 
-    /**
-     * @param aliens Lista de aliens.
-     */
     public void updateAliens(GameList<AlienUnit> aliens) {
         if (aliens.isEmpty()) {
             return;
@@ -40,9 +37,6 @@ public class AlienMovementSystem {
         }
     }
 
-    /**
-     * @param ufos Lista de ovnis.
-     */
     public void updateUfos(GameList<UfoBonus> ufos) {
         ufos.forEach(ufo -> {
             if (ufo.isActive()) {
@@ -57,9 +51,6 @@ public class AlienMovementSystem {
         alienSpeed++;
     }
 
-    /**
-     * @param alienSpeed Nueva velocidad.
-     */
     public void setAlienSpeed(int alienSpeed) {
         if (alienSpeed > 0) {
             this.alienSpeed = alienSpeed;
@@ -70,10 +61,6 @@ public class AlienMovementSystem {
         return alienSpeed;
     }
 
-    /**
-     * @param aliens Lista de aliens.
-     * @return true si algún alien toca un borde.
-     */
     private boolean shouldMoveDown(GameList<AlienUnit> aliens) {
         final boolean[] result = {false};
 

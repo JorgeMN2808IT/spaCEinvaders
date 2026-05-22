@@ -1,7 +1,5 @@
 package com.spaceinvaders.domain.entity;
 
-/**
- */
 public abstract class GameEntity implements Identifiable {
 
     private final int id;
@@ -55,12 +53,6 @@ public abstract class GameEntity implements Identifiable {
         this.y = y;
     }
 
-    /**
-     * Verifica colisión rectangular simple entre dos entidades.
-     *
-     * @param other Otra entidad del juego.
-     * @return true si ambas entidades se intersectan.
-     */
     public boolean collidesWith(GameEntity other) {
         if (other == null || !active || !other.isActive()) {
             return false;

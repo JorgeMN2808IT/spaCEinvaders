@@ -164,11 +164,6 @@ public class MatchController {
         verifyAllPlayerLives();
         verifyAlienArrival();
         verifyWaveCleared();
-
-        eventBus.notify(new GameEvent(
-                GameEventType.GAME_UPDATED,
-                "Motor del juego actualizado"
-        ));
     }
 
     public synchronized GameSnapshot spawnAlienAndBuildSnapshot(

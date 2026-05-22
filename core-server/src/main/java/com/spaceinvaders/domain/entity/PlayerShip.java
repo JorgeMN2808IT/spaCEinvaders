@@ -51,11 +51,6 @@ public class PlayerShip implements Identifiable {
         return score;
     }
 
-    /**
-     * Mueve el jugador en la dirección indicada.
-     *
-     * @param direction Dirección solicitada.
-     */
     public void move(Direction direction) {
         if (direction == Direction.LEFT) {
             moveLeft();
@@ -64,9 +59,6 @@ public class PlayerShip implements Identifiable {
         }
     }
 
-    /**
-     * Mueve la nave hacia la izquierda sin salir del límite permitido.
-     */
     private void moveLeft() {
         x = x - GameConfig.PLAYER_MOVE_STEP;
 
@@ -75,9 +67,6 @@ public class PlayerShip implements Identifiable {
         }
     }
 
-    /**
-     * Mueve la nave hacia la derecha sin salir del límite permitido.
-     */
     private void moveRight() {
         x = x + GameConfig.PLAYER_MOVE_STEP;
 
@@ -86,38 +75,25 @@ public class PlayerShip implements Identifiable {
         }
     }
 
-    /**
-     * Disminuye una vida al jugador.
-     */
+
     public void loseLife() {
         if (lives > 0) {
             lives--;
         }
     }
 
-    /**
-     * Aumenta una vida al jugador.
-     */
+ 
     public void addLife() {
         lives++;
     }
 
-    /**
-     * Agrega puntos al jugador.
-     *
-     * @param points Puntos obtenidos.
-     */
+
     public void addScore(int points) {
         if (points > 0) {
             score += points;
         }
     }
 
-    /**
-     * Retorna una copia del estado actual del jugador.
-     *
-     * @return Estado del jugador.
-     */
     public PlayerState toState() {
         return new PlayerState(playerId, x, y, lives, score);
     }

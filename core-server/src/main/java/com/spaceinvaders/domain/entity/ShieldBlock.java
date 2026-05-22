@@ -14,11 +14,6 @@ public class ShieldBlock extends GameEntity {
         return healthPercentage;
     }
 
-    /**
-     * Aplica daño al bunker.
-     *
-     * @param damagePercentage Porcentaje de daño recibido.
-     */
     public void applyDamage(int damagePercentage) {
         if (damagePercentage <= 0) {
             return;
@@ -32,8 +27,6 @@ public class ShieldBlock extends GameEntity {
         }
     }
 
-    /**
-     */
     public void setHealthPercentage(int healthPercentage) {
         if (healthPercentage < 0) {
             this.healthPercentage = 0;

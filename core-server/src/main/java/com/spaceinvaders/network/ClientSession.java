@@ -14,8 +14,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-/**
- */
+
 public class ClientSession implements Runnable {
 
     private final int clientId;
@@ -30,13 +29,6 @@ public class ClientSession implements Runnable {
     private boolean running;
     private String clientRole;
 
-    /**
-     * Constructor de la sesión de cliente.
-     *
-     * @param clientId Identificador único asignado al cliente.
-     * @param clientSocket Socket de comunicación con el cliente.
-     * @param matchController Controlador compartido de la partida.
-     */
     public ClientSession(int clientId, Socket clientSocket, MatchController matchController) {
         this.clientId = clientId;
         this.clientSocket = clientSocket;
@@ -105,9 +97,7 @@ public class ClientSession implements Runnable {
         }
     }
 
-    /**
-     * @param rawMessage Mensaje recibido.
-     */
+
     private void processMessage(String rawMessage) {
         Message message = commandParser.parse(rawMessage);
 
@@ -375,9 +365,6 @@ public class ClientSession implements Runnable {
         running = false;
     }
 
-    /**
-     * @param message Mensaje que será enviado.
-     */
     public void sendMessage(String message) {
         if (output != null) {
             output.println(message);

@@ -3,13 +3,6 @@ package com.spaceinvaders.protocol;
 import com.spaceinvaders.domain.state.GameSnapshot;
 import com.spaceinvaders.domain.state.PlayerState;
 
-/**
- * Clase encargada de construir y validar mensajes del protocolo SPC.
- *
- * SPC significa spaCE Protocol.
- * Este protocolo será utilizado para la comunicación entre el servidor Java
- * y los clientes desarrollados en C.
- */
 public class MessageCodec {
 
     private static final String PREFIX = "SPC";

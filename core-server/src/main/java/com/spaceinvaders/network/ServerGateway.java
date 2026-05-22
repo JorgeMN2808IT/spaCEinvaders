@@ -17,18 +17,12 @@ public class ServerGateway {
 
     private final MatchController matchController;
 
-    /**
-     * Constructor del servidor.
-     */
     public ServerGateway() {
         this.running = false;
         this.clientCounter = 0;
         this.matchController = new MatchController();
     }
 
-    /**
-     * Inicia el servidor en el puerto configurado.
-     */
     public void startServer() {
         try {
             serverSocket = new ServerSocket(ServerConfig.SERVER_PORT);
@@ -50,11 +44,6 @@ public class ServerGateway {
         }
     }
 
-    /**
-     * Acepta clientes de forma continua mientras el servidor esté activo.
-     *
-     * @throws IOException Si ocurre un error al aceptar clientes.
-     */
     private void acceptClients() throws IOException {
         while (running) {
             Socket clientSocket = serverSocket.accept();
@@ -73,9 +62,6 @@ public class ServerGateway {
         }
     }
 
-    /**
-     * Detiene el servidor y cierra el socket principal.
-     */
     public void stopServer() {
         running = false;
 

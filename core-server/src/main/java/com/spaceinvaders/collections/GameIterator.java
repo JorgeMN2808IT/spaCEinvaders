@@ -1,8 +1,5 @@
 package com.spaceinvaders.collections;
 
-/**
- * @param <T> Tipo de dato recorrido.
- */
 public class GameIterator<T> {
 
     private Node<T> current;
@@ -11,16 +8,10 @@ public class GameIterator<T> {
         this.current = list.getHead();
     }
 
-    /**
-     * @return true si hay un elemento disponible.
-     */
     public boolean hasNext() {
         return current != null;
     }
 
-    /**
-     * @return Dato actual.
-     */
     public T next() {
         if (current == null) {
             return null;

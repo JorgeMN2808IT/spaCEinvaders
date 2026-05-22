@@ -10,18 +10,12 @@ public class GameEventBus {
         this.listeners = new GameList<>();
     }
 
-    /**
-     * @param listener Observador a registrar.
-     */
     public void register(GameListener listener) {
         if (listener != null) {
             listeners.add(listener);
         }
     }
 
-    /**
-     * @param event Evento ocurrido.
-     */
     public void notify(GameEvent event) {
         listeners.forEach(listener -> listener.onGameEvent(event));
     }

@@ -1,8 +1,5 @@
 package com.spaceinvaders.collections;
 
-/**
- * @param <T> Tipo de dato almacenado en el nodo.
- */
 public class Node<T> {
 
     private T data;

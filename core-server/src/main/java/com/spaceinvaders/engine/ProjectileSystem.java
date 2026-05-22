@@ -6,9 +6,6 @@ import com.spaceinvaders.domain.entity.Projectile;
 
 public class ProjectileSystem {
 
-    /**
-     * @param projectiles Lista de proyectiles activos.
-     */
     public void updateProjectiles(GameList<Projectile> projectiles) {
         projectiles.forEach(projectile -> {
             if (projectile.isActive()) {
@@ -20,9 +17,6 @@ public class ProjectileSystem {
         removeInactiveProjectiles(projectiles);
     }
 
-    /**
-     * @param projectiles Lista de proyectiles.
-     */
     private void removeInactiveProjectiles(GameList<Projectile> projectiles) {
         boolean removed;
 

@@ -1,7 +1,5 @@
 package com.spaceinvaders.domain.entity;
 
-/**
- */
 public enum AlienType {
 
     SQUID(10),

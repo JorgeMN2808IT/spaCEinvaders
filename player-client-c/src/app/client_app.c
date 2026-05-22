@@ -195,9 +195,6 @@ void run_client_app(int spectatorMode) {
 
     init_game_window(spectatorMode);
 
-    /*
-     * WELCOME.
-     */
     if (read_server_response(clientState.socketFd, &gameState) != 0) {
         close_game_window();
         close_connection(clientState.socketFd);

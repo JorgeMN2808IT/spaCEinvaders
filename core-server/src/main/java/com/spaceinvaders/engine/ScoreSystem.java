@@ -6,10 +6,6 @@ import com.spaceinvaders.domain.entity.UfoBonus;
 
 public class ScoreSystem {
 
-    /**
-     * @param player Jugador que obtiene los puntos.
-     * @param alien Alien destruido.
-     */
     public void addAlienScore(PlayerShip player, AlienUnit alien) {
         if (player == null || alien == null) {
             return;
@@ -18,10 +14,6 @@ public class ScoreSystem {
         player.addScore(alien.getPoints());
     }
 
-    /**
-     * @param player Jugador que obtiene los puntos.
-     * @param ufo Ovni destruido.
-     */
     public void addUfoScore(PlayerShip player, UfoBonus ufo) {
         if (player == null || ufo == null) {
             return;
@@ -30,11 +22,6 @@ public class ScoreSystem {
         player.addScore(ufo.getBonusPoints());
     }
 
-    /**
-
-     * @param player Jugador.
-     * @param points Puntos.
-     */
     public void addBonus(PlayerShip player, int points) {
         if (player == null || points <= 0) {
             return;

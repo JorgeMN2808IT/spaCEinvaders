@@ -5,10 +5,6 @@ public class CommandParser {
 
     private static final String PREFIX = "SPC";
 
-    /**
-     * @param rawMessage 
-     * @return 
-     */
     public Message parse(String rawMessage) {
         if (rawMessage == null || rawMessage.isBlank()) {
             return new Message(MessageType.UNKNOWN, rawMessage);
@@ -40,10 +36,6 @@ public class CommandParser {
         return message;
     }
 
-    /**
-     * @param value 
-     * @return 
-     */
     private MessageType getMessageType(String value) {
         try {
             return MessageType.valueOf(value.toUpperCase());
