@@ -1,7 +1,7 @@
 package com.spaceinvaders.domain.state;
 
 import com.spaceinvaders.domain.entity.ProjectileOwner;
-
+/* La clase ProjectileState representa el estado de un proyectil en el juego */
 public class ProjectileState {
 
     private final int id;

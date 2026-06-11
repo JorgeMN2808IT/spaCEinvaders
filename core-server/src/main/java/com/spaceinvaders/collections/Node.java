@@ -1,5 +1,5 @@
 package com.spaceinvaders.collections;
-
+/* La clase Node representa un nodo en una lista enlazada, conteniendo un valor de tipo T y una referencia al siguiente nodo */
 public class Node<T> {
 
     private T data;

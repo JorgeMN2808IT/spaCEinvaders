@@ -23,7 +23,7 @@ import com.spaceinvaders.patterns.observer.ConsoleGameLogger;
 import com.spaceinvaders.patterns.observer.GameEvent;
 import com.spaceinvaders.patterns.observer.GameEventBus;
 import com.spaceinvaders.patterns.observer.GameEventType;
-
+/* La clase MatchController representa el controlador principal de la partida en el juego */
 public class MatchController {
 
     private final GameList<PlayerShip> players;

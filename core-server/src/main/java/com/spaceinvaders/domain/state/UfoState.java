@@ -1,5 +1,5 @@
 package com.spaceinvaders.domain.state;
-
+/* La clase UfoState representa el estado de un OVNIs en el juego */
 public class UfoState {
 
     private final int id;

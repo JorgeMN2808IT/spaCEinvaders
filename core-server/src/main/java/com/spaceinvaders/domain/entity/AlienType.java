@@ -1,5 +1,5 @@
 package com.spaceinvaders.domain.entity;
-
+/* Enumeración que representa los diferentes tipos de aliens en el juego */
 public enum AlienType {
 
     SQUID(10),

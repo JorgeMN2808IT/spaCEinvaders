@@ -2,7 +2,7 @@ package com.spaceinvaders.domain.entity;
 
 import com.spaceinvaders.domain.state.Direction;
 import com.spaceinvaders.domain.state.UfoState;
-
+/* La clase UfoBonus representa un bonus de OVNIs en el juego */
 public class UfoBonus extends GameEntity {
 
     private final int bonusPoints;

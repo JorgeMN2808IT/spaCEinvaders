@@ -1,5 +1,5 @@
 package com.spaceinvaders.patterns.observer;
-
+/* La clase GameEvent representa un evento del juego */
 public class GameEvent {
 
     private final GameEventType type;

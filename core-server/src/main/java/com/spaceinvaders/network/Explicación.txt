@@ -1,0 +1,3 @@
+La carpeta network permite que el juego funcione como servidor.
+ServerGateway inicia el servidor, escucha conexiones y crea una sesión para cada cliente.
+ClientSession maneja la comunicación individual con cada cliente, interpreta comandos, valida el rol del usuario y llama al MatchController para modificar o consultar la partida.

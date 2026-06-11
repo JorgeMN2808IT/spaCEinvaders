@@ -1,6 +1,6 @@
 package com.spaceinvaders.domain.entity;
 import com.spaceinvaders.domain.state.ProjectileState;
-
+/* La clase Projectile representa un proyectil disparado en el juego */
 public class Projectile extends GameEntity {
 
     private final ProjectileOwner owner;

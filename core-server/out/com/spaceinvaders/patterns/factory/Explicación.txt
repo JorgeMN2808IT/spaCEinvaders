@@ -1,0 +1,3 @@
+La carpeta patterns.factory se encarga de crear las entidades principales del juego.
+EntityFactory define los métodos que debe tener una fábrica de entidades.
+DefaultEntityFactory implementa esos métodos y crea objetos reales como AlienUnit, Projectile, ShieldBlock y UfoBonus.

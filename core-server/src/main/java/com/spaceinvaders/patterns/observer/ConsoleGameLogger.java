@@ -1,5 +1,5 @@
 package com.spaceinvaders.patterns.observer;
-
+/* La clase ConsoleGameLogger representa un registrador de eventos del juego en la consola */
 public class ConsoleGameLogger implements GameListener {
 
     @Override

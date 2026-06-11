@@ -1,5 +1,5 @@
 package com.spaceinvaders.domain.state;
-
+/* La clase PlayerState representa el estado del jugador en el juego */
 public class PlayerState {
 
     private final int playerId;

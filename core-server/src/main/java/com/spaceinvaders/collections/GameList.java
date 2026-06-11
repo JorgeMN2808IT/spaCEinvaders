@@ -2,6 +2,8 @@ package com.spaceinvaders.collections;
 
 import java.util.function.Predicate;
 
+/* La clase GameList es una lista enlazada de elementos de tipo T que sirve para almacenar objetos del juevo. Permite agregar elementos, buscarlos, eliminarlos, recorrerlos, consultar su cantidad y vaciar la lista */
+
 public class GameList<T> {
 
     private Node<T> head;

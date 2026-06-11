@@ -3,12 +3,7 @@ package com.spaceinvaders.domain.entity;
 import com.spaceinvaders.config.GameConfig;
 import com.spaceinvaders.domain.state.Direction;
 import com.spaceinvaders.domain.state.PlayerState;
-
-/**
- * Representa el cañón o nave controlada por el jugador.
- *
- * En esta fase maneja posición, vidas y puntaje.
- */
+/* La clase PlayerShip representa la nave controlada por el jugador en el juego */
 public class PlayerShip implements Identifiable {
 
     private final int playerId;

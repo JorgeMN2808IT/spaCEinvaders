@@ -1,12 +1,7 @@
 package com.spaceinvaders.domain.state;
 
 import com.spaceinvaders.collections.GameList;
-
-/**
- * Representa una fotografía del estado actual del juego.
- *
- * Contiene el estado del jugador principal y las entidades visibles del juego.
- */
+/* La clase GameSnapshot representa una fotografía del estado actual del juego */
 public class GameSnapshot {
 
     private final PlayerState playerState;

@@ -8,7 +8,7 @@ import com.spaceinvaders.domain.entity.ProjectileOwner;
 import com.spaceinvaders.patterns.factory.EntityFactory;
 
 import java.util.Random;
-
+/* La clase AlienShootingSystem representa el sistema de disparo de los alienígenas en el juego */
 public class AlienShootingSystem {
 
     private final Random random;

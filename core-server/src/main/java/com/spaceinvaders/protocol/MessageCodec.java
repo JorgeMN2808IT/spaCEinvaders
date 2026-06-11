@@ -1,5 +1,5 @@
 package com.spaceinvaders.protocol;
-
+/* La clase MessageCodec representa un codificador y decodificador de mensajes del juego */
 import com.spaceinvaders.domain.state.GameSnapshot;
 import com.spaceinvaders.domain.state.PlayerState;
 

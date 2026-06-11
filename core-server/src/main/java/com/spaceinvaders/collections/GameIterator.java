@@ -1,5 +1,5 @@
 package com.spaceinvaders.collections;
-
+/* La clase GameIterator implementa un iterador para recorrer una lista de elementos dentro de la GameList, utilizando nodos */
 public class GameIterator<T> {
 
     private Node<T> current;

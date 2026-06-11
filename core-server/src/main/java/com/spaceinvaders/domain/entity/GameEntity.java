@@ -1,5 +1,5 @@
 package com.spaceinvaders.domain.entity;
-
+/* La clase GameEntity representa una entidad en el juego */
 public abstract class GameEntity implements Identifiable {
 
     private final int id;

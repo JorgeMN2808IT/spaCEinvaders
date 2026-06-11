@@ -1,0 +1,3 @@
+La carpeta state representa el estado del juego y de sus elementos. 
+Sus clases funcionan como modelos simples que guardan datos actuales, como posiciones, vidas, puntajes, salud y estado de la partida. A diferencia de las entidades, estas clases no realizan acciones complejas; solamente almacenan información. 
+La clase más importante es GameSnapshot, porque reúne en un solo objeto una fotografía completa del juego, incluyendo jugadores, aliens, proyectiles, bunkers, UFOs y el estado general de la partida.

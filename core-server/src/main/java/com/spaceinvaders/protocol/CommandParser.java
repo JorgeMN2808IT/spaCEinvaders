@@ -1,6 +1,5 @@
 package com.spaceinvaders.protocol;
-
-
+/* La clase CommandParser representa un analizador de comandos del juego */
 public class CommandParser {
 
     private static final String PREFIX = "SPC";

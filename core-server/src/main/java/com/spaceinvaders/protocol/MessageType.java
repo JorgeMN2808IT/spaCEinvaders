@@ -1,5 +1,5 @@
 package com.spaceinvaders.protocol;
-
+/* La enumeración MessageType representa los diferentes tipos de mensajes del juego */
 public enum MessageType {
     HELLO,
     PING,

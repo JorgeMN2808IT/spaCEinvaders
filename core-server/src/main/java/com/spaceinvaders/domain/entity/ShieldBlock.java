@@ -1,6 +1,6 @@
 package com.spaceinvaders.domain.entity;
 import com.spaceinvaders.domain.state.BunkerState;
-
+/* La clase ShieldBlock representa un bloque de escudo en el juego */
 public class ShieldBlock extends GameEntity {
 
     private int healthPercentage;

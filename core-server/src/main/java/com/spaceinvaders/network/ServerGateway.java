@@ -7,8 +7,7 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-/**
- */
+/* La clase ServerGateway representa la puerta de enlace del servidor */
 public class ServerGateway {
 
     private ServerSocket serverSocket;

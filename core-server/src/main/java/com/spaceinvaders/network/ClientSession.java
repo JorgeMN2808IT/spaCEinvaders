@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-
+/* La clase ClientSession representa una sesión con un cliente conectado al servidor */
 
 public class ClientSession implements Runnable {
 

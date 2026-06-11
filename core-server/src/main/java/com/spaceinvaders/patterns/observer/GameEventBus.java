@@ -1,7 +1,7 @@
 package com.spaceinvaders.patterns.observer;
 
 import com.spaceinvaders.collections.GameList;
-
+/* La clase GameEventBus representa un bus de eventos del juego */
 public class GameEventBus {
 
     private final GameList<GameListener> listeners;

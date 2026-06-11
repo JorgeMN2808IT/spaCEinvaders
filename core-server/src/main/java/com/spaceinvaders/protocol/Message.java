@@ -1,5 +1,5 @@
 package com.spaceinvaders.protocol;
-
+/* La clase Message representa un mensaje del juego */
 import java.util.HashMap;
 import java.util.Map;
 

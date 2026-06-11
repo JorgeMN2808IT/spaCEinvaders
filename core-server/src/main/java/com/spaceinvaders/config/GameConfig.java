@@ -1,4 +1,5 @@
 package com.spaceinvaders.config;
+/* La clase GameConfig contiene las configuraciones estáticas del juego */
 
 public class GameConfig {
 

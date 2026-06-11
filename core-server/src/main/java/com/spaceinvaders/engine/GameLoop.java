@@ -1,7 +1,7 @@
 package com.spaceinvaders.engine;
 
 import com.spaceinvaders.config.GameConfig;
-
+/* La clase GameLoop representa el bucle principal del juego */
 public class GameLoop implements Runnable {
 
     private final MatchController matchController;

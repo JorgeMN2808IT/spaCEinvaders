@@ -7,7 +7,7 @@ import com.spaceinvaders.domain.entity.ProjectileOwner;
 import com.spaceinvaders.domain.entity.ShieldBlock;
 import com.spaceinvaders.domain.entity.UfoBonus;
 import com.spaceinvaders.domain.state.Direction;
-
+/* La clase DefaultEntityFactory representa la fábrica predeterminada para crear instancias de entidades en el juego */
 public class DefaultEntityFactory implements EntityFactory {
 
     @Override

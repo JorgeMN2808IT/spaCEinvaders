@@ -3,7 +3,7 @@ package com.spaceinvaders.engine;
 import com.spaceinvaders.domain.entity.AlienUnit;
 import com.spaceinvaders.domain.entity.PlayerShip;
 import com.spaceinvaders.domain.entity.UfoBonus;
-
+/* La clase ScoreSystem representa el sistema de gestión de puntuación en el juego */
 public class ScoreSystem {
 
     public void addAlienScore(PlayerShip player, AlienUnit alien) {

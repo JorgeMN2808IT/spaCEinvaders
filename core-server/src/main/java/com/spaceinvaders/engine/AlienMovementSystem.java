@@ -4,7 +4,7 @@ import com.spaceinvaders.collections.GameList;
 import com.spaceinvaders.config.GameConfig;
 import com.spaceinvaders.domain.entity.AlienUnit;
 import com.spaceinvaders.domain.entity.UfoBonus;
-
+/* La clase AlienMovementSystem representa el sistema de movimiento de los alienígenas en el juego */
 public class AlienMovementSystem {
 
     private int alienDirection;

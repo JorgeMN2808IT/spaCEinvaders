@@ -7,7 +7,7 @@ import com.spaceinvaders.domain.entity.ProjectileOwner;
 import com.spaceinvaders.domain.entity.ShieldBlock;
 import com.spaceinvaders.domain.entity.UfoBonus;
 import com.spaceinvaders.domain.state.Direction;
-
+/* La interfaz EntityFactory representa una fábrica para crear instancias de entidades en el juego */
 public interface EntityFactory {
 
     AlienUnit createAlien(int id, AlienType type, int x, int y);

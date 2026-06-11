@@ -9,7 +9,7 @@ import com.spaceinvaders.domain.entity.ProjectileOwner;
 import com.spaceinvaders.domain.entity.ShieldBlock;
 import com.spaceinvaders.domain.entity.UfoBonus;
 
-
+/* La clase CollisionSystem representa el sistema de colisiones en el juego */
 public class CollisionSystem {
 
     private final ScoreSystem scoreSystem;

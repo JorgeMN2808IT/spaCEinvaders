@@ -1,0 +1,3 @@
+La carpeta config contiene clases de configuración del proyecto.
+GameConfig define los valores principales del juego, como vidas, puntaje, posiciones, velocidades, límites y reglas de disparo.
+ServerConfig define los valores del servidor, como el puerto, el número máximo de jugadores, espectadores y el nombre del servidor.

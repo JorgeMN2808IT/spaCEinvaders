@@ -1,5 +1,5 @@
 package com.spaceinvaders.patterns.observer;
-
+/* La enumeración GameEventType representa los diferentes tipos de eventos del juego */
 public enum GameEventType {
     PLAYER_REGISTERED,
     PLAYER_MOVED,

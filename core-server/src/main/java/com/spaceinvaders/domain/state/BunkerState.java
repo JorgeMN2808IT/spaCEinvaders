@@ -1,5 +1,6 @@
 package com.spaceinvaders.domain.state;
 
+/* La clase BunkerState representa el estado de un búnker en el juego */
 public class BunkerState {
 
     private final int id;

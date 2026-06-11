@@ -1,7 +1,7 @@
 package com.spaceinvaders.domain.state;
 
 import com.spaceinvaders.domain.entity.AlienType;
-
+/* La clase AlienState representa el estado de un alienígena en el juego */
 public class AlienState {
 
     private final int id;

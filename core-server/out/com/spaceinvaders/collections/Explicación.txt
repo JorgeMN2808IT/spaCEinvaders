@@ -1,0 +1,5 @@
+La carpeta collections implementa una lista enlazada personalizada para el juego.
+Node<T> representa cada elemento interno de la lista.
+GameList<T> administra la lista y permite agregar, buscar, eliminar y recorrer objetos.
+GameIterator<T> permite recorrer la lista nodo por nodo.
+GameListAction<T> permite ejecutar acciones sobre cada objeto usando el método forEach().

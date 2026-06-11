@@ -1,7 +1,7 @@
 package com.spaceinvaders.domain.entity;
 import com.spaceinvaders.domain.state.AlienState;
 
-
+/* La clase AlienUnit representa una unidad alienígena en el juego */
 
 public class AlienUnit extends GameEntity {
 
