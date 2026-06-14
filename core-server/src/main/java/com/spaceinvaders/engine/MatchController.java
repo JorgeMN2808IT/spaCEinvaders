@@ -62,7 +62,7 @@ public class MatchController {
         this.scoreSystem = new ScoreSystem();
         this.collisionSystem = new CollisionSystem(scoreSystem);
 
-        this.matchStatus = MatchStatus.RUNNING;
+        this.matchStatus = MatchStatus.IN_GAMING;
         this.nextEntityId = 1;
         this.lastGameUpdateMillis = 0L;
 
@@ -166,13 +166,23 @@ public class MatchController {
         verifyWaveCleared();
     }
 
-    public synchronized GameSnapshot spawnAlienAndBuildSnapshot(
+    public synchronized GameSnapshot creaAndBuildSnapshot(
             int playerId,
             AlienType type,
             int x,
             int y
     ) {
         createAlien(type, x, y);
+        return buildSnapshot(playerId);
+    }
+
+    public synchronized GameSnapshot spawnAlienAndBuildSnapshot(
+        int playerId,
+        int x,
+        int y,
+        int points
+    ) {
+        createAlien(AlienType.SQUID, x, y, points);
         return buildSnapshot(playerId);
     }
 
@@ -221,6 +231,23 @@ public class MatchController {
         eventBus.notify(new GameEvent(
                 GameEventType.ALIEN_CREATED,
                 "Alien " + type + " creado en (" + x + "," + y + ")"
+        ));
+    }
+
+    public synchronized void createAlien(AlienType type, int x, int y, int points) {
+        AlienUnit alien = entityFactory.createAlien(
+                generateEntityId(),
+                type,
+                x,
+                y,
+                points
+        );
+
+        aliens.add(alien);
+
+        eventBus.notify(new GameEvent(
+                GameEventType.ALIEN_CREATED,
+                "Alien creado en (" + x + "," + y + ") con " + points + " puntos"
         ));
     }
 

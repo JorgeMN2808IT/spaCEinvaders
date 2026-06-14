@@ -2,7 +2,6 @@ package com.spaceinvaders.network;
 
 import com.spaceinvaders.domain.state.Direction;
 import com.spaceinvaders.domain.state.GameSnapshot;
-import com.spaceinvaders.domain.entity.AlienType;
 import com.spaceinvaders.engine.MatchController;
 import com.spaceinvaders.protocol.CommandParser;
 import com.spaceinvaders.protocol.Message;
@@ -218,7 +217,7 @@ public class ClientSession implements Runnable {
             return;
         }
 
-        if (!message.hasParameter("x") || !message.hasParameter("y") || !message.hasParameter("type")) {
+        if (!message.hasParameter("x") || !message.hasParameter("y") || !message.hasParameter("points")) {
             sendMessage(messageCodec.buildErrorMessage("Faltan parametros para SPAWN_ALIEN"));
             return;
         }
@@ -226,20 +225,25 @@ public class ClientSession implements Runnable {
         try {
             int x = Integer.parseInt(message.getParameter("x"));
             int y = Integer.parseInt(message.getParameter("y"));
-            AlienType type = AlienType.valueOf(message.getParameter("type").toUpperCase());
+            int points = Integer.parseInt(message.getParameter("points"));
+
+            if (points <= 0) {
+                sendMessage(messageCodec.buildErrorMessage("Los puntos del alien deben ser mayores a 0"));
+                return;
+            }
 
             GameSnapshot snapshot = matchController.spawnAlienAndBuildSnapshot(
                     clientId,
-                    type,
                     x,
-                    y
+                    y,
+                    points
             );
 
             sendMessage(messageCodec.buildAdminAcceptedMessage("SPAWN_ALIEN"));
             sendMessage(messageCodec.buildSnapshotMessage(snapshot));
 
-        } catch (IllegalArgumentException exception) {
-            sendMessage(messageCodec.buildErrorMessage("Parametros invalidos para SPAWN_ALIEN"));
+        } catch (NumberFormatException exception) {
+            sendMessage(messageCodec.buildErrorMessage("Parametros numericos invalidos para SPAWN_ALIEN"));
         }
     }
 

@@ -12,6 +12,8 @@ public interface EntityFactory {
 
     AlienUnit createAlien(int id, AlienType type, int x, int y);
 
+    AlienUnit createAlien(int id, AlienType type, int x, int y, int points);
+
     Projectile createProjectile(int id, ProjectileOwner owner, int x, int y, int speed);
 
     ShieldBlock createBunker(int id, int x, int y);

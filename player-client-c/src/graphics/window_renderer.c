@@ -12,6 +12,10 @@ static int map_y(int worldY) {
     return GAME_AREA_Y + ((worldY * GAME_AREA_HEIGHT) / WORLD_HEIGHT);
 }
 
+static int get_footer_y() {
+    return GAME_AREA_Y + GAME_AREA_HEIGHT + 12;
+}
+
 void init_game_window(int spectatorMode) {
     if (spectatorMode) {
         InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "spaCEinvaders - Espectador");
@@ -85,16 +89,18 @@ static void draw_header(const ClientGameState *state, int spectatorMode) {
 }
 
 static void draw_controls(int spectatorMode) {
+    int footerY = get_footer_y() + 24;
+
     if (spectatorMode) {
         DrawText("Modo espectador: observando partida en tiempo real | ESC Salir",
                  40,
-                 WINDOW_HEIGHT - 32,
+                 footerY,
                  18,
                  DARKGRAY);
     } else {
         DrawText("A/Izq | D/Der | Espacio Disparar | F1 Alien | F2 OVNI | F3 Velocidad | F4 Bunkers | ESC Salir",
                  40,
-                 WINDOW_HEIGHT - 32,
+                 footerY,
                  16,
                  DARKGRAY);
     }
@@ -102,7 +108,62 @@ static void draw_controls(int spectatorMode) {
 
 static void draw_game_area() {
     DrawRectangle(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, (Color){5, 8, 18, 255});
-    DrawRectangleLines(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, DARKGRAY);
+    DrawRectangleLines(GAME_AREA_X, GAME_AREA_Y, GAME_AREA_WIDTH, GAME_AREA_HEIGHT, LIGHTGRAY);
+}
+
+/* =========================================================
+   SPRITE PIXEL-ART GENERICO
+   '1' = pixel de color principal
+   '2' = pixel negro o detalle interno
+   '0' = espacio vacío
+   ========================================================= */
+static void draw_pixel_sprite(
+        int centerX,
+        int centerY,
+        const char *sprite[],
+        int rowCount,
+        int pixelSize,
+        Color mainColor
+) {
+    int row;
+    int col;
+    int spriteWidth = (int)strlen(sprite[0]);
+    int startX = centerX - ((spriteWidth * pixelSize) / 2);
+    int startY = centerY - ((rowCount * pixelSize) / 2);
+
+    for (row = 0; row < rowCount; row++) {
+        for (col = 0; sprite[row][col] != '\0'; col++) {
+            int drawX = startX + (col * pixelSize);
+            int drawY = startY + (row * pixelSize);
+
+            if (sprite[row][col] == '1') {
+                DrawRectangle(drawX, drawY, pixelSize, pixelSize, mainColor);
+            } else if (sprite[row][col] == '2') {
+                DrawRectangle(drawX, drawY, pixelSize, pixelSize, BLACK);
+            }
+        }
+    }
+}
+
+/* =========================================================
+   NAVE DEL JUGADOR
+   ========================================================= */
+static void draw_player_ship_sprite(int centerX, int centerY, Color shipColor) {
+    static const char *sprite[] = {
+        "00000100000",
+        "00001110000",
+        "00011111000",
+        "00111111100",
+        "01111111110",
+        "11111211111",
+        "11111111111",
+        "01110001110"
+    };
+
+    draw_pixel_sprite(centerX, centerY, sprite, 8, 4, shipColor);
+
+    /* pequeña base/cañón */
+    DrawRectangle(centerX - 3, centerY - 18, 6, 10, BLACK);
 }
 
 static void draw_players(const ClientGameState *state) {
@@ -118,23 +179,76 @@ static void draw_players(const ClientGameState *state) {
             playerColor = GOLD;
         }
 
-        DrawTriangle(
-            (Vector2){x, y - 18},
-            (Vector2){x - 18, y + 16},
-            (Vector2){x + 18, y + 16},
-            playerColor
-        );
-
-        DrawRectangle(x - 22, y + 12, 44, 8, BLUE);
+        draw_player_ship_sprite(x, y, playerColor);
 
         DrawText(
             TextFormat("P%d", state->players[index].id),
             x - 12,
-            y + 26,
+            y + 22,
             16,
             RAYWHITE
         );
     }
+}
+
+/* =========================================================
+   ALIENS
+   ========================================================= */
+static void draw_squid_alien(int x, int y) {
+    static const char *sprite[] = {
+        "00011000",
+        "00111100",
+        "01111110",
+        "11211211",
+        "11111111",
+        "00100100",
+        "01011010",
+        "10000001"
+    };
+
+    draw_pixel_sprite(x, y, sprite, 8, 4, LIME);
+}
+
+static void draw_crab_alien(int x, int y) {
+    static const char *sprite[] = {
+        "00100000100",
+        "00010001000",
+        "00111111100",
+        "01121112110",
+        "11111111111",
+        "10111111101",
+        "10100000101",
+        "00011011000"
+    };
+
+    draw_pixel_sprite(x, y, sprite, 8, 4, ORANGE);
+}
+
+static void draw_octopus_alien(int x, int y) {
+    static const char *sprite[] = {
+        "00011110000",
+        "01111111100",
+        "11111111110",
+        "11211112110",
+        "11111111110",
+        "00011110000",
+        "00100001000",
+        "01000000100"
+    };
+
+    draw_pixel_sprite(x, y, sprite, 8, 4, VIOLET);
+}
+
+static void draw_unknown_alien(int x, int y) {
+    DrawRectangleRounded(
+        (Rectangle){x - 13, y - 10, 26, 20},
+        0.35f,
+        6,
+        GREEN
+    );
+
+    DrawCircle(x - 6, y - 2, 2, BLACK);
+    DrawCircle(x + 6, y - 2, 2, BLACK);
 }
 
 static void draw_aliens(const ClientGameState *state) {
@@ -144,28 +258,21 @@ static void draw_aliens(const ClientGameState *state) {
         int x = map_x(state->aliens[index].x);
         int y = map_y(state->aliens[index].y);
 
-        Color alienColor = GREEN;
-
         if (strcmp(state->aliens[index].type, "SQUID") == 0) {
-            alienColor = LIME;
+            draw_squid_alien(x, y);
         } else if (strcmp(state->aliens[index].type, "CRAB") == 0) {
-            alienColor = ORANGE;
+            draw_crab_alien(x, y);
         } else if (strcmp(state->aliens[index].type, "OCTOPUS") == 0) {
-            alienColor = PURPLE;
+            draw_octopus_alien(x, y);
+        } else {
+            draw_unknown_alien(x, y);
         }
-
-        DrawRectangleRounded(
-            (Rectangle){x - 13, y - 10, 26, 20},
-            0.35f,
-            6,
-            alienColor
-        );
-
-        DrawCircle(x - 6, y - 2, 2, BLACK);
-        DrawCircle(x + 6, y - 2, 2, BLACK);
     }
 }
 
+/* =========================================================
+   PROYECTILES
+   ========================================================= */
 static void draw_projectiles(const ClientGameState *state) {
     int index;
 
@@ -183,6 +290,24 @@ static void draw_projectiles(const ClientGameState *state) {
     }
 }
 
+/* =========================================================
+   BUNKERS ESTILO SPACE INVADERS
+   ========================================================= */
+static void draw_bunker_shape(int centerX, int centerY, Color bunkerColor) {
+    static const char *sprite[] = {
+        "0001111111111000",
+        "0011111111111100",
+        "0111111111111110",
+        "1111111111111111",
+        "1111110011111111",
+        "1111100000111111",
+        "1111000000011111",
+        "1111000000011111"
+    };
+
+    draw_pixel_sprite(centerX, centerY, sprite, 8, 4, bunkerColor);
+}
+
 static void draw_bunkers(const ClientGameState *state) {
     int index;
 
@@ -198,23 +323,21 @@ static void draw_bunkers(const ClientGameState *state) {
             bunkerColor = YELLOW;
         }
 
-        DrawRectangleRounded(
-            (Rectangle){x - 35, y - 12, 70, 28},
-            0.25f,
-            8,
-            bunkerColor
-        );
+        draw_bunker_shape(x, y, bunkerColor);
 
         DrawText(
             TextFormat("%d%%", state->bunkers[index].health),
-            x - 18,
-            y - 5,
+            x - 16,
+            y + 18,
             14,
-            BLACK
+            RAYWHITE
         );
     }
 }
 
+/* =========================================================
+   OVNIS
+   ========================================================= */
 static void draw_ufos(const ClientGameState *state) {
     int index;
 
@@ -229,9 +352,11 @@ static void draw_ufos(const ClientGameState *state) {
 }
 
 static void draw_legend() {
-    DrawText("Leyenda: Azul=tu jugador | Amarillo=otro jugador | Verde/Naranja/Morado=Aliens | Rojo=OVNI",
+    int footerY = get_footer_y();
+
+    DrawText("Leyenda: Azul=tu jugador | Amarillo=otro jugador | Verde=Calamar | Naranja=Cangrejo | Morado=Pulpo | Rojo=OVNI",
              40,
-             WINDOW_HEIGHT - 58,
+             footerY,
              15,
              DARKGRAY);
 }

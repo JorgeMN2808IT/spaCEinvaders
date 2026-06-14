@@ -4,7 +4,7 @@ public class ServerConfig {
 
     public static final int SERVER_PORT = 5000;
 
-    public static final int MAX_PLAYERS = 2;
+    public static final int MAX_PLAYERS = 4;
 
     public static final int MAX_SPECTATORS = 10;
 

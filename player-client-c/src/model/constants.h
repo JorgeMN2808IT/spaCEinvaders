@@ -33,6 +33,6 @@
 #define GAME_AREA_X 40
 #define GAME_AREA_Y 90
 #define GAME_AREA_WIDTH 920
-#define GAME_AREA_HEIGHT 560
+#define GAME_AREA_HEIGHT 540
 
 #endif

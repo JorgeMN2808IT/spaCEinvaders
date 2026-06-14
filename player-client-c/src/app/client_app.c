@@ -110,7 +110,7 @@ static void process_player_input(
         send_command_and_read_two_responses(socketFd, command, gameState);
     }
     if (is_spawn_alien_pressed()) {
-        build_spawn_alien_command(command, COMMAND_SIZE, 50, 20, "SQUID");
+        build_spawn_alien_command(command, COMMAND_SIZE, 50, 20, 1000);
         send_command_and_read_two_responses(socketFd, command, gameState);
     }
 

@@ -10,23 +10,21 @@ SRC = src/main.c \
       src/graphics/window_renderer.c
 
 OUT_DIR = bin
-OUT = $(OUT_DIR)/player-client
+OUT = $(OUT_DIR)/player-client.exe
 
-ifeq ($(OS),Windows_NT)
-	OUT = $(OUT_DIR)/player-client.exe
-	LIBS = -lraylib -lopengl32 -lgdi32 -lwinmm -lws2_32
-else
-	LIBS = -lraylib -lm -ldl -lpthread -lGL
-endif
+LIBS = -lraylib -lopengl32 -lgdi32 -lwinmm -lws2_32
 
 all: $(OUT)
 
 $(OUT): $(SRC)
-	@mkdir -p $(OUT_DIR)
+	mkdir -p $(OUT_DIR)
 	$(CC) $(CFLAGS) $(SRC) -o $(OUT) $(LIBS)
 
 run: all
 	./$(OUT)
+
+spectator: all
+	./$(OUT) spectator
 
 clean:
 	rm -rf $(OUT_DIR)

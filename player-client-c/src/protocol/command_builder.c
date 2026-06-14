@@ -21,8 +21,8 @@ void build_tick_command(char *buffer, int bufferSize) {
     snprintf(buffer, bufferSize, "SPC|TICK\n");
 }
 
-void build_spawn_alien_command(char *buffer, int bufferSize, int x, int y, const char *type) {
-    snprintf(buffer, bufferSize, "SPC|SPAWN_ALIEN|x=%d|y=%d|type=%s\n", x, y, type);
+void build_spawn_alien_command(char *buffer, int bufferSize, int x, int y, int points) {
+    snprintf(buffer, bufferSize, "SPC|SPAWN_ALIEN|x=%d|y=%d|points=%d\n", x, y, points);
 }
 
 void build_spawn_ufo_command(char *buffer, int bufferSize, int x, int points, const char *direction) {

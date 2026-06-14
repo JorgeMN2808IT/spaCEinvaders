@@ -39,7 +39,7 @@ public class GameConfig {
     public static final int SCORE_PER_WAVE = 50;
     public static final long GAME_UPDATE_INTERVAL_MS = 120;
 
-    public static final String INITIAL_MATCH_STATUS = "RUNNING";
+    public static final String INITIAL_MATCH_STATUS = "En Juego";
 
     private GameConfig() {
 

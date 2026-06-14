@@ -16,6 +16,11 @@ public class DefaultEntityFactory implements EntityFactory {
     }
 
     @Override
+    public AlienUnit createAlien(int id, AlienType type, int x, int y, int points) {
+        return new AlienUnit(id, type, x, y, points);
+    }
+
+    @Override
     public Projectile createProjectile(int id, ProjectileOwner owner, int x, int y, int speed) {
         return new Projectile(id, owner, x, y, speed);
     }

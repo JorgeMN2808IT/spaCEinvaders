@@ -9,9 +9,13 @@ public class AlienUnit extends GameEntity {
     private final int points;
 
     public AlienUnit(int id, AlienType alienType, int x, int y) {
+        this(id, alienType, x, y, alienType.getPoints());
+    }
+
+    public AlienUnit(int id, AlienType alienType, int x, int y, int points) {
         super(id, x, y, 4, 3);
         this.alienType = alienType;
-        this.points = alienType.getPoints();
+        this.points = points > 0 ? points : alienType.getPoints();
     }
 
     public AlienType getAlienType() {
