@@ -1,0 +1,2 @@
+La carpeta engine contiene el motor principal del juego. En esta capa se encuentran los sistemas que actualizan la partida, como el movimiento de aliens, movimiento de proyectiles, disparos enemigos, colisiones, puntuación y ciclo principal del juego. 
+La clase central es MatchController, ya que coordina todos los sistemas, administra las listas de entidades, registra jugadores, crea oleadas, actualiza el estado de la partida y genera los GameSnapshot que representan el estado actual del juego.

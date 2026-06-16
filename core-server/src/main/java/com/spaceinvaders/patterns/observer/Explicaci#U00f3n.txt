@@ -1,0 +1,6 @@
+La carpeta observer implementa un sistema de eventos usando el patrón Observer, permite que el juego avise cuando ocurre algo importante, como registrar un jugador, mover una nave, disparar, crear aliens, actualizar bunkers o terminar la partida.
+GameEventType define los tipos de eventos posibles.
+GameEvent representa un evento concreto.
+GameListener define el comportamiento de cualquier clase que quiera escuchar eventos.
+ConsoleGameLogger es un listener que imprime eventos en consola.
+GameEventBus registra listeners y les notifica cuando ocurre un evento.

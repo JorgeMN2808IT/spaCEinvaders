@@ -10,6 +10,7 @@
 #include "../protocol/command_builder.h"
 #include "../protocol/state_decoder.h"
 #include "../graphics/window_renderer.h"
+#include "../control/serial_controller.h"
 
 static int read_server_response(int socketFd, ClientGameState *gameState) {
     char response[BUFFER_SIZE];
@@ -79,7 +80,8 @@ static void process_player_input(
         int socketFd,
         ClientGameState *gameState,
         int *running,
-        int spectatorMode
+        int spectatorMode,
+        SerialController *serialController
 ) {
     char command[COMMAND_SIZE];
 
@@ -94,17 +96,19 @@ static void process_player_input(
         return;
     }
 
-    if (is_left_pressed()) {
+    ControlAction controlAction = serial_controller_poll(serialController);
+
+    if (is_left_pressed() || controlAction == CONTROL_ACTION_LEFT) {
         build_move_command(command, COMMAND_SIZE, gameState->player.id, "LEFT");
         send_command_and_read_one_response(socketFd, command, gameState);
     }
 
-    if (is_right_pressed()) {
+    if (is_right_pressed() || controlAction == CONTROL_ACTION_RIGHT) {
         build_move_command(command, COMMAND_SIZE, gameState->player.id, "RIGHT");
         send_command_and_read_one_response(socketFd, command, gameState);
     }
 
-    if (is_shoot_pressed()) {
+    if (is_shoot_pressed() || controlAction == CONTROL_ACTION_SHOOT) {
         build_shot_command(command, COMMAND_SIZE, gameState->player.id);
 
         send_command_and_read_two_responses(socketFd, command, gameState);
@@ -173,15 +177,17 @@ static void process_automatic_tick(
 
     lastTickTime = currentTime;
 }
-void run_client_app(int spectatorMode) {
+void run_client_app(int spectatorMode, const char *serialPortName) {
     ConnectionConfig config;
     PlayerClientState clientState;
     ClientGameState gameState;
+    SerialController serialController;
 
     int running = 1;
 
     init_connection_config(&config);
     init_client_game_state(&gameState);
+    serial_controller_init(&serialController);
 
     clientState.socketFd = connect_to_server(config);
     clientState.connected = clientState.socketFd >= 0;
@@ -192,6 +198,20 @@ void run_client_app(int spectatorMode) {
         printf("[Cliente C] No fue posible iniciar el cliente.\n");
         return;
     }
+
+   #if ENABLE_PICO_CONTROL
+    if (!spectatorMode) {
+        const char *selectedSerialPort = serialPortName;
+
+        if (selectedSerialPort == NULL) {
+            selectedSerialPort = PICO_SERIAL_PORT;
+        }
+
+        if (serial_controller_open(&serialController, selectedSerialPort) != 0) {
+            printf("[Control UART] El juego continuara con teclado. Revise el puerto indicado.\n");
+        }
+    }
+#endif
 
     init_game_window(spectatorMode);
 
@@ -212,7 +232,8 @@ void run_client_app(int spectatorMode) {
                 clientState.socketFd,
                 &gameState,
                 &running,
-                spectatorMode
+                spectatorMode,
+                &serialController
         );
 
         process_automatic_tick(
@@ -225,6 +246,8 @@ void run_client_app(int spectatorMode) {
     }
 
     close_game_window();
+
+    serial_controller_close(&serialController);
 
     close_connection(clientState.socketFd);
 

@@ -1,0 +1,4 @@
+La carpeta domain.entity contiene las entidades principales del juego Space Invaders. 
+Estas clases representan objetos como el jugador, aliens, proyectiles, bunkers y UFO bonus. 
+La clase GameEntity funciona como base común para las entidades que tienen posición, tamaño, estado activo y detección de colisiones. 
+La interfaz Identifiable permite que los objetos tengan un identificador único. Además, varias entidades poseen métodos toState(), los cuales convierten el objeto en una representación de estado para enviarla o mostrarla en otras partes del sistema.

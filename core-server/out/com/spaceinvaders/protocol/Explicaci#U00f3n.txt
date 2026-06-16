@@ -1,0 +1,5 @@
+La carpeta protocol define el formato de los mensajes, cómo se interpretan los comandos recibidos y cómo se construyen las respuestas que el servidor envía al cliente.
+CommandParser interpreta los mensajes recibidos.
+Message representa un mensaje ya procesado con su tipo y parámetros.
+MessageType enumera los comandos válidos.
+MessageCodec construye las respuestas del servidor, incluyendo mensajes de bienvenida, errores, confirmaciones y snapshots completos del juego.

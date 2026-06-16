@@ -7,7 +7,8 @@ SRC = src/main.c \
       src/protocol/command_builder.c \
       src/protocol/state_decoder.c \
       src/model/client_state.c \
-      src/graphics/window_renderer.c
+      src/graphics/window_renderer.c \
+      src/control/serial_controller.c
 
 OUT_DIR = bin
 OUT = $(OUT_DIR)/player-client.exe
@@ -25,6 +26,12 @@ run: all
 
 spectator: all
 	./$(OUT) spectator
+
+pico: all
+	./$(OUT) COM5
+
+run-control: all
+	./$(OUT) --serial $(PORT)
 
 clean:
 	rm -rf $(OUT_DIR)

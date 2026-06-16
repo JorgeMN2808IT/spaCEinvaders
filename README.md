@@ -1,36 +1,64 @@
 # spaCEinvaders
 
-Dependencias necesarias para Windows
-JDK 26 Oracle
-GCC para UCRT64
-Make
-Raylib para UCRT64
+Proyecto cliente-servidor para Tarea 4. El servidor está en Java, el cliente jugador/espectador está en C con Raylib y el control físico está en C para Raspberry Pi Pico 2 W.
 
+## Control físico integrado
 
-Commands:
+- GP14: botón de movimiento.
+  - 1 toque: izquierda.
+  - 2 toques rápidos: derecha.
+- GP15: disparo.
+- Comunicación: UART0 a 115200 baudios.
+- Mensajes enviados por la Pico: `LEFT`, `RIGHT`, `SHOOT`.
 
-Initialize Java Server (Path: \spaCEinvaders in powershell): 
+## Ejecutar servidor Java
+
+Desde la carpeta principal del proyecto, en PowerShell:
+
+```powershell
 javac -d core-server/out (Get-ChildItem -Recurse core-server/src/main/java -Filter *.java).FullName
 java -cp core-server/out com.spaceinvaders.Launcher
+```
 
-Initialize Launcher Client from C (Path:spaCEinvaders\player-client-c):
+## Compilar cliente C
 
+Desde MSYS2 UCRT64:
 
-cd /c/Users/j2005/OneDrive/Documentos/spaCEinvaders/player-client-c
-mkdir -p bin
+```bash
+cd player-client-c
+make
+```
 
-gcc -Wall -Wextra -std=c11 \
-src/main.c \
-src/app/client_app.c \
-src/net/socket_client.c \
-src/protocol/command_builder.c \
-src/protocol/state_decoder.c \
-src/model/client_state.c \
-src/graphics/window_renderer.c \
--o bin/player-client.exe \
--lraylib -lopengl32 -lgdi32 -lwinmm -lws2_32
+Ejecutar jugador con teclado:
 
+```bash
 ./bin/player-client.exe
+```
 
+Ejecutar jugador con control UART:
+
+```bash
+./bin/player-client.exe --serial COM5
+```
+
+Ejecutar espectador:
+
+```bash
 ./bin/player-client.exe spectator
+```
 
+## Compilar firmware de Pico 2 W
+
+Requiere Pico SDK configurado en `PICO_SDK_PATH`, CMake y Arm GNU Toolchain.
+
+```bash
+cd pico-control
+mkdir build
+cd build
+cmake -G "Ninja" -DPICO_BOARD=pico2_w ..
+ninja
+```
+
+Copie `spaceinvaders_pico_control.uf2` a la Pico en modo BOOTSEL.
+
+Más detalles en `INSTRUCCIONES_EJECUCION_Y_CONTROL.txt`.
